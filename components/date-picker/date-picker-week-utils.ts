@@ -132,6 +132,8 @@ export function convertStringArrayToDate<
   const weekdayString = value[2] ?? '1'
   const day = dayjs()
     .year(parseInt(yearString as string))
+    .month(0)
+    .date(4)
     .isoWeek(parseInt(weekString as string))
     .isoWeekday(parseInt(weekdayString as string))
     .hour(0)
