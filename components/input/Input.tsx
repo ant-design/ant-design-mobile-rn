@@ -9,6 +9,7 @@ import React, {
 import {
   Keyboard,
   NativeSyntheticEvent,
+  Platform,
   Text,
   TextInput,
   TextInputChangeEventData,
@@ -63,9 +64,28 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
     setSecureTextEntry(isPassword)
   }, [isPassword])
 
+  const inputRef = React.useRef<TextInput>(null)
+  const ownedAndroidKeyboard = useRef(false)
+
   React.useEffect(() => {
+    const keyboardShow =
+      Platform.OS === 'android'
+        ? Keyboard.addListener('keyboardDidShow', () => {
+            ownedAndroidKeyboard.current =
+              inputRef.current?.isFocused() === true
+          })
+        : undefined
     const keyboardHide = Keyboard.addListener('keyboardDidHide', () => {
-      if (focus) {
+      if (Platform.OS === 'android') {
+        // A hide from the previous layout may arrive after focus has moved.
+        if (!ownedAndroidKeyboard.current || !inputRef.current?.isFocused()) {
+          return
+        }
+        ownedAndroidKeyboard.current = false
+        if (focus) {
+          inputRef.current.blur()
+        }
+      } else if (focus) {
         Keyboard.dismiss()
       }
       // Some Android OEMs dismiss IME without a reliable TextInput blur.
@@ -75,6 +95,7 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
       }
     })
     return () => {
+      keyboardShow?.remove()
       keyboardHide.remove()
       if (timer.current) {
         clearTimeout(timer.current)
@@ -82,7 +103,6 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
     }
   }, [focus, isPassword])
 
-  const inputRef = React.useRef<TextInput>(null)
   React.useImperativeHandle(ref, () => inputRef.current as TextInput)
 
   // ========================= value prop =========================
@@ -224,6 +244,7 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
         props.onFocus?.(e)
       }
       res.onBlur = (e: any) => {
+        ownedAndroidKeyboard.current = false
         // Cut to maxLength when onBlur
         if (
           maxLengthConfig.show &&
@@ -234,7 +255,9 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
         if (isPassword) {
           // Keep false while blurred. Remasking (true again) brings OEM
           // casting privacy overlay back even without focus.
-          Keyboard.dismiss()
+          if (Platform.OS !== 'android') {
+            Keyboard.dismiss()
+          }
           setSecureTextEntry(false)
         }
         timer.current = setTimeout(() => {
