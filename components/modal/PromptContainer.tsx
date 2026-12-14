@@ -48,7 +48,7 @@ export default class PropmptContainer extends React.Component<
       visible: true,
       text: props.defaultValue,
       password: props.type === 'secure-text' ? props.defaultValue : '',
-      secureTextEntry: true,
+      passwordFocus: undefined,
     }
   }
 
@@ -73,18 +73,17 @@ export default class PropmptContainer extends React.Component<
     // Otherwise Android screen mirroring can stay on “为保护您的隐私，请在手机端操作”.
     Keyboard.dismiss()
     this.setState({
-      secureTextEntry: false,
+      passwordFocus: false,
       visible: false,
     })
   }
 
   onPasswordFocus = () => {
-    this.setState({ secureTextEntry: true })
+    this.setState({ passwordFocus: true })
   }
 
   onPasswordBlur = () => {
-    Keyboard.dismiss()
-    this.setState({ secureTextEntry: false })
+    this.setState({ passwordFocus: false })
   }
 
   onChangeText(type: string, value: string) {
@@ -197,7 +196,7 @@ export default class PropmptContainer extends React.Component<
                   <View style={lastStyle}>
                     <TextInput
                       autoFocus
-                      secureTextEntry={this.state.secureTextEntry}
+                      secureTextEntry={this.state.passwordFocus !== false}
                       onFocus={this.onPasswordFocus}
                       onBlur={this.onPasswordBlur}
                       onChangeText={(value) => {
