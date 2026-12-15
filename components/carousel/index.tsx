@@ -20,13 +20,13 @@ interface NativeScrollPoint {
   y: number
 }
 
-/** RN scroll offsets are in pixels; round before compare to avoid float error. */
+/** Compare with the nearest page before rounding to avoid cumulative drift. */
 function isAlignedToPage(offset: number, pageSize: number): boolean {
-  const roundedPageSize = Math.round(pageSize)
-  if (!roundedPageSize) {
+  if (!pageSize) {
     return false
   }
-  return Math.round(offset) % roundedPageSize === 0
+  const nearestPageOffset = Math.round(offset / pageSize) * pageSize
+  return isNearOffset(offset, nearestPageOffset)
 }
 
 function isNearOffset(a: number, b: number): boolean {
