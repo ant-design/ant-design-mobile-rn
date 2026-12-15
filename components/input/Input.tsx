@@ -9,6 +9,7 @@ import React, {
 import {
   Keyboard,
   NativeSyntheticEvent,
+  Platform,
   Text,
   TextInput,
   TextInputChangeEventData,
@@ -52,26 +53,23 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
     styles: props.styles,
     themeStyles,
   })
-  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  )
+  const inputRef = React.useRef<TextInput>(null)
   const [focus, setFocus] = React.useState<boolean>()
 
   React.useEffect(() => {
     const keyboardHide = Keyboard.addListener('keyboardDidHide', () => {
+      if (Platform.OS === 'android') {
+        return
+      }
       if (focus) {
         Keyboard.dismiss()
       }
     })
     return () => {
       keyboardHide.remove()
-      if (timer.current) {
-        clearTimeout(timer.current)
-      }
     }
   }, [focus])
 
-  const inputRef = React.useRef<TextInput>(null)
   React.useImperativeHandle(ref, () => inputRef.current as TextInput)
 
   // ========================= value prop =========================
@@ -217,9 +215,7 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
         ) {
           pushInputValue(innerValue.slice(0, maxLengthConfig.value))
         }
-        timer.current = setTimeout(() => {
-          setFocus(false)
-        }, 61) // 60fps+
+        setFocus(false)
         props.onBlur?.(e)
       }
     }
@@ -256,12 +252,11 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
   }, [prefix, statusClassName, styles.prefix])
 
   const clearIconDom = useMemo(() => {
-    if (!disabled && editable && allowClear && innerValue && focus) {
+    if (!disabled && editable && allowClear && innerValue) {
       return (
         <TouchableOpacity
           style={styles.clearIcon}
-          onPressIn={() => setFocus(true)}
-          onPressOut={() => pushInputValue('')}
+          onPress={() => pushInputValue('')}
           hitSlop={{ top: 5, left: 5, bottom: 5, right: 5 }}>
           {(allowClear as ClearIconType).clearIcon || (
             <Icon name="close" color={'white'} size={13} />
@@ -273,7 +268,6 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
     allowClear,
     disabled,
     editable,
-    focus,
     innerValue,
     pushInputValue,
     styles.clearIcon,
@@ -343,7 +337,7 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
         style={[styles.input, statusClassName, inputStyle]}
         ref={inputRef}
       />
-      {clearIconDom}
+      {focus && clearIconDom}
       {showCountDom}
       {suffixDom}
     </View>
