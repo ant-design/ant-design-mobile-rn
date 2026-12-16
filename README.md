@@ -29,23 +29,30 @@ A configurable Mobile UI specification and React-based implementation.
 
 ## Expo
 
-> HTML5 Preview: [ant-design-mobile-rn/index.html](https://1uokun.github.io/ant-design-mobile-rn/index.html)
+> [!TIP]
+> Expo Go can no longer open this project's demo through the previous public QR code. Try the [online web demo](https://1uokun.github.io/ant-design-mobile-rn/index.html) or run the example locally.
 
+### Run the example locally
 
-|SDK 58 · 5.5.0 (react-native@0.88.1)|
-|--|
-| [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=2727293b-472e-4b49-a6c4-667bc2d709c8&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.5.0%28sdk%3A58%29&updateRuntimeVersion=5.5.0&createdAt=2026-11-19T06%3A31%3A31.250Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=2727293b-472e-4b49-a6c4-667bc2d709c8) |
+Use Node.js 22.13 or later in the 22.x release line. On first setup, run `npm install` in the repository root, then run `yarn install` in `example`.
 
-Open with Expo Go (SDK 58) or a development build. Local: `cd example && yarn && npm start`<br>
-Expo tools: https://expo.io/tools
+Start the example from the repository root.
 
-<details><summary>Expo SDK history version</summary>
+```bash
+cd example && npm start
+```
 
-|SDK 54|SDK 47 iOS|SDK 47 Android|SDK 49,50|SDK 51|SDK 52|
-|--|--|--|--|--|--|
-| [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=49887e3a-2353-4b84-aa37-58c14c30d2a0&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.5.0%28sdk%3A54%29&updateRuntimeVersion=5.5.0&createdAt=2026-06-01T09%3A53%3A50.399Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=49887e3a-2353-4b84-aa37-58c14c30d2a0) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?updateId=38b3a547-ab2b-4066-95ed-400f1707dcc6&appScheme=exp&host=u.expo.dev" />](https://expo.dev/@1uokun/ant-design-mobile-rn) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?updateId=05f0e308-2dd5-4cb9-9e6b-1ae31561bfee&appScheme=exp&host=u.expo.dev" />](https://expo.dev/@1uokun/ant-design-mobile-rn) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=bbf0a647-4ff2-46bd-9aad-dfd81bc6ba08" />](https://expo.dev/preview/update?message=5.2.2&updateRuntimeVersion=5.2.2&createdAt=2024-08-12T13%3A33%3A56.096Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=bbf0a647-4ff2-46bd-9aad-dfd81bc6ba08) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=cb809e16-1f0b-4f2c-9c28-417d7a67abfe&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.3.0&updateRuntimeVersion=5.3.0&createdAt=2024-11-14T07%3A33%3A14.502Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=cb809e16-1f0b-4f2c-9c28-417d7a67abfe) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=1a1dbedd-d817-4dee-a5d9-1e7cc1ebe4a0&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.3.0(sdk%3A52)&updateRuntimeVersion=5.3.0&createdAt=2024-11-14T08%3A25%3A05.823Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=1a1dbedd-d817-4dee-a5d9-1e7cc1ebe4a0) |
-</details>
+Press `w` to open the browser, `a` to open the Android emulator, or `i` to open the iOS Simulator on macOS. See the [Expo SDK 58 documentation](https://docs.expo.dev/versions/v58.0.0/).
 
+### Development example
+
+Run `npx expo start --web` in `example`, then open the `Button` demo from the home screen. In [`components/button/demo/basic.tsx`](./components/button/demo/basic.tsx), change the label of the first primary button to `Submit`. Save the file and check the result.
+
+To continue with AI assistance, install the official Expo plugin with `codex plugin add expo2@openai-curated-remote`, then give Codex the prompt below. See [Codex and Expo](https://docs.expo.dev/agents/codex/).
+
+```text
+Add a loading state to the Submit button in `components/button/demo/basic.tsx`. Set `loading` when the button is pressed and clear it after one second. Verify the behavior in the open Button demo.
+```
 
 ## Install & Usage
 

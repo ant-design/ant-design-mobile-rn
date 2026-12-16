@@ -27,22 +27,30 @@ Ant Design 移动端设计规范。`@ant-design/react-native` 是 Ant Design 的
 
 ## Expo
 
-> HTML5 预览: [ant-design-mobile-rn/index.html](https://1uokun.github.io/ant-design-mobile-rn/index.html)
+> [!TIP]
+> Expo Go 已无法通过原先的公开二维码打开本项目的演示。可打开 [Web 在线演示](https://1uokun.github.io/ant-design-mobile-rn/index.html) 或运行本地示例。
 
+### 启动本地示例
 
-|SDK 58 · 5.5.0 (react-native@0.88.1)|
-|--|
-| [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=2727293b-472e-4b49-a6c4-667bc2d709c8&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.5.0%28sdk%3A58%29&updateRuntimeVersion=5.5.0&createdAt=2026-11-19T06%3A31%3A31.250Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=2727293b-472e-4b49-a6c4-667bc2d709c8) |
+建议使用 Node.js 22.13+（22.x）。首次运行先在仓库根目录执行 `npm install`，再到 `example` 执行 `yarn install`。
 
-使用 Expo Go（SDK 58）或 development build 打开。本地：`cd example && yarn && npm start`<br>
-Expo 工具：https://expo.io/tools
+从仓库根目录启动本地示例。
 
-<details><summary>Expo SDK 历史版本</summary>
+```bash
+cd example && npm start
+```
 
-|SDK 54|SDK 47 iOS|SDK 47 Android|SDK 49,50|SDK 51|SDK 52|
-|--|--|--|--|--|--|
-| [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=49887e3a-2353-4b84-aa37-58c14c30d2a0&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.5.0%28sdk%3A54%29&updateRuntimeVersion=5.5.0&createdAt=2026-06-01T09%3A53%3A50.399Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=49887e3a-2353-4b84-aa37-58c14c30d2a0) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?updateId=38b3a547-ab2b-4066-95ed-400f1707dcc6&appScheme=exp&host=u.expo.dev" />](https://expo.dev/@1uokun/ant-design-mobile-rn) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?updateId=05f0e308-2dd5-4cb9-9e6b-1ae31561bfee&appScheme=exp&host=u.expo.dev" />](https://expo.dev/@1uokun/ant-design-mobile-rn) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=bbf0a647-4ff2-46bd-9aad-dfd81bc6ba08" />](https://expo.dev/preview/update?message=5.2.2&updateRuntimeVersion=5.2.2&createdAt=2024-08-12T13%3A33%3A56.096Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=bbf0a647-4ff2-46bd-9aad-dfd81bc6ba08) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=cb809e16-1f0b-4f2c-9c28-417d7a67abfe&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.3.0&updateRuntimeVersion=5.3.0&createdAt=2024-11-14T07%3A33%3A14.502Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=cb809e16-1f0b-4f2c-9c28-417d7a67abfe) | [<img width="250" alt="expo/ant-design-mobile-rn" src="https://qr.expo.dev/eas-update?slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&groupId=1a1dbedd-d817-4dee-a5d9-1e7cc1ebe4a0&host=u.expo.dev" />](https://expo.dev/preview/update?message=5.3.0(sdk%3A52)&updateRuntimeVersion=5.3.0&createdAt=2024-11-14T08%3A25%3A05.823Z&slug=exp&projectId=7729a68b-f881-4294-89f5-5ae751bfb2b2&group=1a1dbedd-d817-4dee-a5d9-1e7cc1ebe4a0) |
-</details>
+按 `w` 打开浏览器，按 `a` 打开 Android 模拟器，macOS 上按 `i` 打开 iOS 模拟器。参见 [Expo SDK 58 文档](https://docs.expo.dev/versions/v58.0.0/)。
+
+### 开发示例
+
+在 `example` 运行 `npx expo start --web`，从首页打开 `Button` 演示。把 [`components/button/demo/basic.tsx`](./components/button/demo/basic.tsx) 中第一个主按钮的文案改为 `提交`，保存后查看效果。
+
+想继续用 AI 开发，可运行 `codex plugin add expo2@openai-curated-remote` 安装 Expo 官方插件，再把下面的提示词交给 Codex。参见 [Expo 的 Codex 接入指南](https://docs.expo.dev/agents/codex/)。
+
+```bash
+给 `components/button/demo/basic.tsx` 里的「提交」按钮加上加载状态，点击后显示 `loading`，1 秒后恢复。在已打开的 `Button` 演示页验证效果。
+```
 
 ## 安装 & 使用
 
