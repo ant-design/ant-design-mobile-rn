@@ -13,6 +13,8 @@ subtitle: 滑动输入条
 - 默认状态下，左边为最小值，右边为最大值。
 - 一般水平放置。
 
+使用 TalkBack 或 VoiceOver 聚焦滑块后，可以用读屏的增减操作调值。双滑块可以分别调整上下限。
+
 ## 代码演示
 
 <code src="./demo/basic.tsx"></code>

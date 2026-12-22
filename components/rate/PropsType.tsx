@@ -8,6 +8,7 @@ import { StyleProp, ViewStyle } from 'react-native'
 type IconName = FillGlyphMapType & OutlineGlyphMapType
 
 export interface RateProps {
+  accessibilityLabel?: string
   value?: number
   defaultValue?: number
   count?: number

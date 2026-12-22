@@ -256,6 +256,9 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
       return (
         <TouchableOpacity
           style={styles.clearIcon}
+          {...(Platform.OS === 'web' && {
+            onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+          })}
           onPress={() => pushInputValue('')}
           hitSlop={{ top: 5, left: 5, bottom: 5, right: 5 }}>
           {(allowClear as ClearIconType).clearIcon || (

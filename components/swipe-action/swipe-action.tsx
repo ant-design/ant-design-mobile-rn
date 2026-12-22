@@ -53,7 +53,7 @@ export const SwipeAction = React.forwardRef<SwipeableMethods, SwipeActionProps>(
     )
 
     // ======================== Closing when click outside ========================
-    const [{ preventDefault }] = useClickAway(() => {
+    const [{ preventDefault }, clickAwayBoundary] = useClickAway(() => {
       if (closeOnTouchOutside) {
         close()
       }
@@ -78,7 +78,8 @@ export const SwipeAction = React.forwardRef<SwipeableMethods, SwipeActionProps>(
         renderLeftActions={renderLeftActions}
         renderRightActions={renderRightActions}
         onSwipeableOpen={handleSwipeableOpen}
-        {...restProps}>
+        {...restProps}
+        {...clickAwayBoundary}>
         {children}
       </Swipeable>
     )

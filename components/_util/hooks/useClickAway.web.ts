@@ -1,76 +1,75 @@
-import { useCallback, useEffect, useRef } from 'react'
+import useEvent from 'rc-util/lib/hooks/useEvent'
+import useId from 'rc-util/lib/hooks/useId'
+import { useEffect } from 'react'
+import type { ClickAwayRef } from './useClickAway'
 
-let _propagationStopped: boolean | undefined
-
+// On web, DOM capture handles the interaction directly.
 export const CustomSyntheticEvent = {
-  stopPropagation() {
-    _propagationStopped = true
-  },
-  preventDefault() {
-    _propagationStopped = undefined
-  },
+  stopPropagation() {},
+  preventDefault() {},
   isPropagationStopped() {
-    return _propagationStopped
+    return false
   },
   emit() {},
 }
 
-function isClickFromDisabledPressable(event: MouseEvent) {
-  const target = event.target
-  if (!(target instanceof Element)) {
-    return false
-  }
-  return target.closest('[aria-disabled="true"]') != null
-}
-
-export default function useClickAway(onClickAway: () => void) {
-  const isDragging = useRef(false)
-  const shouldRespond = useRef(true)
-  const listener = useCallback(
-    (event: MouseEvent) => {
-      if (CustomSyntheticEvent.isPropagationStopped()) {
-        CustomSyntheticEvent.preventDefault()
-        return
-      }
-      if (isClickFromDisabledPressable(event)) {
-        return
-      }
-      if (shouldRespond.current) {
-        onClickAway()
-      } else {
-        shouldRespond.current = true
-      }
-    },
-    [onClickAway],
-  )
-
-  const onMousedown = () => {
-    isDragging.current = true
-  }
-
-  const onMousemove = () => {
-    if (isDragging.current && shouldRespond.current) {
-      shouldRespond.current = false
+export default function useClickAway(
+  onClickAway: () => void,
+  refs?: readonly ClickAwayRef[],
+) {
+  const id = useId()
+  const onClick = useEvent((event: MouseEvent) => {
+    const path = event.composedPath()
+    const inside = refs
+      ? refs.some(
+          ({ current }) => current instanceof Node && path.includes(current),
+        )
+      : path.some(
+          (target) =>
+            target instanceof Element &&
+            target.getAttribute('data-antd-click-away') === id,
+        )
+    if (!inside) {
+      onClickAway()
     }
-  }
-
-  const onMouseup = () => {
-    isDragging.current = false
-  }
+  })
 
   useEffect(() => {
-    document.addEventListener('mousedown', onMousedown)
-    document.addEventListener('mousemove', onMousemove)
-    document.addEventListener('mouseup', onMouseup)
-    document.addEventListener('click', listener)
+    let mouseDown = false
+    let dragged = false
+    const onMouseDown = () => {
+      mouseDown = true
+      dragged = false
+    }
+    const onMouseMove = () => {
+      if (mouseDown) {
+        dragged = true
+      }
+    }
+    const onMouseUp = () => {
+      mouseDown = false
+    }
+    const listener = (event: MouseEvent) => {
+      const wasDrag = dragged && event.detail !== 0
+      dragged = false
+      if (!wasDrag) {
+        onClick(event)
+      }
+    }
+
+    document.addEventListener('mousedown', onMouseDown, true)
+    document.addEventListener('mousemove', onMouseMove, true)
+    document.addEventListener('mouseup', onMouseUp, true)
+    // React Native Web press handlers stop click propagation.
+    document.addEventListener('click', listener, true)
 
     return () => {
-      document.removeEventListener('mousedown', onMousedown)
-      document.removeEventListener('mousemove', onMousemove)
-      document.removeEventListener('mouseup', onMouseup)
-      document.removeEventListener('click', listener)
+      document.removeEventListener('mousedown', onMouseDown, true)
+      document.removeEventListener('mousemove', onMouseMove, true)
+      document.removeEventListener('mouseup', onMouseUp, true)
+      document.removeEventListener('click', listener, true)
     }
-  }, [listener])
+  }, [onClick])
 
-  return [CustomSyntheticEvent]
+  return [CustomSyntheticEvent, { dataSet: { antdClickAway: id } }] as const
 }

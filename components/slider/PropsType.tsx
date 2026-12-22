@@ -14,6 +14,7 @@ export interface SliderRef {
 }
 
 export type BaseSliderProps<SliderValue> = {
+  accessibilityLabel?: string
   min?: number
   max?: number
   value?: SliderValue

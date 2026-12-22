@@ -1,6 +1,13 @@
 import useMergedState from 'rc-util/lib/hooks/useMergedState'
 import React, { useMemo } from 'react'
-import { I18nManager, PanResponder, View } from 'react-native'
+import {
+  I18nManager,
+  PanResponder,
+  Platform,
+  View,
+  ViewProps,
+} from 'react-native'
+import { getKeyboardRangeValue } from '../_util/keyboard-range'
 import { WithTheme } from '../style'
 import AnimatedIcon from './AnimatedIcon'
 import { defaultAnimationConfig } from './constants'
@@ -9,7 +16,10 @@ import RateIcon from './RateIcon'
 import RateStyle from './style'
 import { getStars } from './utils'
 
+const accessibilityActions = [{ name: 'increment' }, { name: 'decrement' }]
+
 const Rate = ({
+  accessibilityLabel = 'Rating',
   value,
   defaultValue = 0,
   count = 5,
@@ -34,9 +44,17 @@ const Rate = ({
   const endRating = React.useRef<number>(-1)
   const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const [isInteracting, setInteracting] = React.useState(false)
+  const adjustedRating = React.useRef<number | undefined>(undefined)
   const [internalValue, setInternalValue] = useMergedState(defaultValue, {
     value,
-    onChange,
+    onChange: (rating) => {
+      const fromAdjustment = adjustedRating.current === rating
+      adjustedRating.current = undefined
+      onChange?.(rating)
+      if (fromAdjustment) {
+        onRatingEnd?.(rating)
+      }
+    },
   })
   const valueRef = React.useRef(internalValue)
   valueRef.current = internalValue
@@ -50,6 +68,40 @@ const Rate = ({
   }, [])
 
   const prevRating = React.useRef<number>(internalValue)
+
+  const adjustRating = (key: string) => {
+    if (readOnly) {
+      return false
+    }
+    const rating = getKeyboardRangeValue(key, internalValue, {
+      min: 0,
+      max: count,
+      step: allowHalf ? 0.5 : 1,
+    })
+    if (rating === undefined) {
+      return false
+    }
+    if (rating !== internalValue) {
+      onRatingStart?.(rating)
+      prevRating.current = rating
+      adjustedRating.current = rating
+      setInternalValue(rating)
+    }
+    return true
+  }
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (adjustRating(event.key)) {
+      event.preventDefault()
+    }
+  }
+  const onAccessibilityAction: ViewProps['onAccessibilityAction'] = ({
+    nativeEvent: { actionName },
+  }) => {
+    if (actionName === 'increment' || actionName === 'decrement') {
+      adjustRating(actionName === 'increment' ? 'ArrowUp' : 'ArrowDown')
+    }
+  }
 
   // ========== memoAnimationOptions ============
   const memoAnimationOptions = useMemo<AnimationOptions>(() => {
@@ -167,12 +219,41 @@ const Rate = ({
     onRatingEnd,
   ])
 
+  const web = Platform.OS === 'web'
+  const adjustable = !web && !readOnly
+  // Android's accessibility range only accepts integers.
+  const accessibilityScale = Platform.OS === 'android' && allowHalf ? 2 : 1
+
   return (
     <WithTheme themeStyles={RateStyle}>
       {(styles, theme) => (
         <View style={style}>
           <View
             style={styles.rateContainer}
+            accessible={web ? undefined : true}
+            accessibilityLabel={accessibilityLabel}
+            accessibilityRole={adjustable ? 'adjustable' : undefined}
+            accessibilityActions={adjustable ? accessibilityActions : undefined}
+            onAccessibilityAction={
+              adjustable ? onAccessibilityAction : undefined
+            }
+            role={web ? 'slider' : undefined}
+            aria-valuemin={0}
+            aria-valuemax={count * accessibilityScale}
+            aria-valuenow={internalValue * accessibilityScale}
+            aria-valuetext={
+              !web &&
+              (readOnly ||
+                Platform.OS === 'ios' ||
+                !Number.isInteger(internalValue))
+                ? String(internalValue)
+                : undefined
+            }
+            {...(web && {
+              tabIndex: (readOnly ? -1 : 0) as -1 | 0,
+              'aria-readonly': readOnly,
+              onKeyDown,
+            })}
             {...panResponder.panHandlers}
             onLayout={(e) => {
               width.current = e.nativeEvent.layout.width

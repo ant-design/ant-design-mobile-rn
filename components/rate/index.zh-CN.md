@@ -14,6 +14,8 @@ version: 5.5.0
 
 - 适用于展示事物评级以及快速打分。
 
+使用 TalkBack 或 VoiceOver 聚焦评分后，可以用读屏的增减操作调整评分。开启 `allowHalf` 时每次调整半星。
+
 ## 代码演示
 
 <code src="./demo/basic.tsx"></code>

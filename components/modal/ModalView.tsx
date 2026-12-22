@@ -6,6 +6,7 @@ import {
   Easing,
   NativeEventSubscription,
   Modal as NativeModal,
+  Platform,
   StyleProp,
   StyleSheet,
   TouchableWithoutFeedback,
@@ -38,18 +39,18 @@ const styles = StyleSheet.create({
 
 const screen = Dimensions.get('window')
 
-export interface IModalPropTypes
-  extends Pick<
-    ModalPropsType,
-    | 'animateAppear'
-    | 'children'
-    | 'maskClosable'
-    | 'modalType'
-    | 'onAnimationEnd'
-    | 'onClose'
-    | 'onRequestClose'
-    | 'visible'
-  > {
+export interface IModalPropTypes extends Pick<
+  ModalPropsType,
+  | 'accessibilityLabel'
+  | 'animateAppear'
+  | 'children'
+  | 'maskClosable'
+  | 'modalType'
+  | 'onAnimationEnd'
+  | 'onClose'
+  | 'onRequestClose'
+  | 'visible'
+> {
   animationDuration?: number
   animationType: 'none' | 'fade' | 'slide-up' | 'slide-down'
   maskStyle?: StyleProp<ViewStyle>
@@ -130,13 +131,23 @@ export default class RCModal extends React.Component<IModalPropTypes, any> {
     // the default is false for compatible the old version & not required in android
     return false
   }
+  onWebRequestClose = () => {
+    const { onRequestClose, onClose, visible } = this.props
+    if (visible) {
+      if (onRequestClose) {
+        onRequestClose()
+      } else {
+        onClose?.()
+      }
+    }
+  }
   animateMask = (visible: boolean) => {
     this.stopMaskAnim()
     this.state.opacity.setValue(this.getOpacity(!visible))
     this.animMask = Animated.timing(this.state.opacity, {
       toValue: this.getOpacity(visible),
       duration: this.props.animationDuration,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     })
     this.animMask.start(() => {
       this.animMask = null
@@ -167,7 +178,7 @@ export default class RCModal extends React.Component<IModalPropTypes, any> {
           toValue: this.getPosition(visible),
           duration: animationDuration,
           easing: (visible ? Easing.elastic(0.8) : undefined) as any,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         })
       } else if (animationType === 'fade') {
         this.animDialog = Animated.parallel([
@@ -175,17 +186,20 @@ export default class RCModal extends React.Component<IModalPropTypes, any> {
             toValue: this.getOpacity(visible),
             duration: animationDuration,
             easing: (visible ? Easing.elastic(0.8) : undefined) as any,
-            useNativeDriver: true,
+            useNativeDriver: Platform.OS !== 'web',
           }),
           Animated.spring(this.state.scale, {
             toValue: this.getScale(visible),
-            useNativeDriver: true,
+            useNativeDriver: Platform.OS !== 'web',
           }),
         ])
       }
 
-      this.animDialog.start(() => {
+      this.animDialog.start(({ finished }: { finished: boolean }) => {
         this.animDialog = null
+        if (!finished) {
+          return
+        }
         if (!visible) {
           this.setState({
             modalVisible: false,
@@ -243,43 +257,50 @@ export default class RCModal extends React.Component<IModalPropTypes, any> {
       },
     }
 
-    let Modal = Portal as React.ElementType
-    switch (props.modalType) {
-      case 'modal':
-        Modal = (p) =>
-          React.createElement(NativeModal, {
-            visible: true,
-            transparent: true,
-            ...p,
-          })
-        break
-      case 'view':
-        Modal = (p) =>
-          React.createElement(View, {
-            style: StyleSheet.absoluteFill,
-            ...p,
-          })
-    }
-
-    return (
-      <Modal>
-        <View style={[styles.wrap, props.wrapStyle]}>
-          <TouchableWithoutFeedback onPress={this.onMaskClose}>
-            <Animated.View
-              style={[styles.absolute, { opacity: this.state.opacity }]}>
-              <View style={[styles.absolute, props.maskStyle]} />
-            </Animated.View>
-          </TouchableWithoutFeedback>
-          <Animated.View
-            style={[
-              styles.content,
-              props.style,
-              animationStyleMap[props.animationType],
-            ]}>
-            {this.props.children}
-          </Animated.View>
-        </View>
-      </Modal>
+    const webModal = Platform.OS === 'web' && props.modalType === 'modal'
+    const mask = (
+      <Animated.View
+        style={[styles.absolute, { opacity: this.state.opacity }]}
+        {...(webModal && { onClick: this.onMaskClose })}>
+        <View style={[styles.absolute, props.maskStyle]} />
+      </Animated.View>
     )
+    const content = (
+      <View style={[styles.wrap, props.wrapStyle]}>
+        {webModal ? (
+          mask
+        ) : (
+          <TouchableWithoutFeedback onPress={this.onMaskClose}>
+            {mask}
+          </TouchableWithoutFeedback>
+        )}
+        <Animated.View
+          style={[
+            styles.content,
+            props.style,
+            animationStyleMap[props.animationType],
+          ]}>
+          {props.children}
+        </Animated.View>
+      </View>
+    )
+
+    if (props.modalType === 'modal') {
+      return (
+        <NativeModal
+          transparent
+          visible
+          {...(webModal && {
+            accessibilityLabel: props.accessibilityLabel,
+            onRequestClose: this.onWebRequestClose,
+          })}>
+          {content}
+        </NativeModal>
+      )
+    }
+    if (props.modalType === 'view') {
+      return <View style={StyleSheet.absoluteFill}>{content}</View>
+    }
+    return <Portal>{content}</Portal>
   }
 }

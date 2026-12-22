@@ -32,6 +32,7 @@ const AnimatedIcon: React.FC<AnimatedIconProps> = ({
 
   return (
     <Animated.View
+      aria-hidden
       pointerEvents="none"
       style={[
         style,

@@ -8,6 +8,8 @@ import {
 
 export const USE_CLICK_AWAY_EVENT_NAME = 'ANT_DESIGN_MOBILE_RN_USE_CLICK_AWAY'
 
+export type ClickAwayRef = { readonly current: unknown }
+
 const TopViewEventEmitter = DeviceEventEmitter || new NativeEventEmitter()
 
 let _temp_bool: any
@@ -28,6 +30,7 @@ export const CustomSyntheticEvent = {
 
 export default function useClickAway(
   onClickAway: (event: GestureResponderEvent) => void,
+  _refs?: readonly ClickAwayRef[],
 ) {
   const onClickAwayRef = useRef<EmitterSubscription | undefined>(undefined)
 
@@ -41,5 +44,5 @@ export default function useClickAway(
     }
   }, [onClickAway])
 
-  return [CustomSyntheticEvent]
+  return [CustomSyntheticEvent, {}] as const
 }

@@ -45,6 +45,7 @@ class AntmModal extends React.Component<ModalProps, any> {
 
   render() {
     const {
+      accessibilityLabel,
       title,
       closable,
       footer,
@@ -62,6 +63,9 @@ class AntmModal extends React.Component<ModalProps, any> {
       onRequestClose,
       modalType,
     } = this.props
+
+    const dialogLabel =
+      accessibilityLabel ?? (typeof title === 'string' ? title : undefined)
 
     // tslint:disable-next-line:variable-name
     const _locale = getComponentLocale(
@@ -153,6 +157,7 @@ class AntmModal extends React.Component<ModalProps, any> {
             ) : null
             return (
               <RCModal
+                accessibilityLabel={dialogLabel}
                 modalType={modalType}
                 onClose={onClose}
                 animationType={animType}
@@ -189,6 +194,7 @@ class AntmModal extends React.Component<ModalProps, any> {
             }
             return (
               <RCModal
+                accessibilityLabel={dialogLabel}
                 modalType={modalType}
                 onClose={onClose}
                 animationType={animType}
@@ -213,6 +219,7 @@ class AntmModal extends React.Component<ModalProps, any> {
           }
           return (
             <RCModal
+              accessibilityLabel={dialogLabel}
               modalType={modalType}
               visible={visible}
               animationType={animType}

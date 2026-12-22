@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import {
   GestureResponderEvent,
   Image,
+  Platform,
   StyleSheet,
   Text,
   TouchableHighlight,
@@ -230,6 +231,14 @@ const InternalListItem: React.ForwardRefRenderFunction<
       </View>
     </View>
   )
+
+  if (Platform.OS === 'web' && !disabled && !onPress) {
+    return (
+      <View {...restButtonProps} ref={ref as React.Ref<View>}>
+        {itemView}
+      </View>
+    )
+  }
 
   return (
     <TouchableHighlight

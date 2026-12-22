@@ -9,7 +9,12 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import { LayoutChangeEvent, LayoutRectangle, View } from 'react-native'
+import {
+  LayoutChangeEvent,
+  LayoutRectangle,
+  Platform,
+  View,
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   runOnJS,
@@ -17,6 +22,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated'
+import { getKeyboardRangeValue } from '../_util/keyboard-range'
 import HapticsContext from '../provider/HapticsContext'
 import { useTheme } from '../style'
 import Marks from './marks'
@@ -45,6 +51,7 @@ function InternalSlider<SliderValue extends SliderValueType>(
   ref: ForwardedRef<SliderRef>,
 ) {
   const {
+    accessibilityLabel,
     value: propsValue,
     defaultValue,
     disabled = false,
@@ -125,9 +132,7 @@ function InternalSlider<SliderValue extends SliderValueType>(
   )
 
   const [trackValue, setTrackValue] = useState<SliderValue>(() =>
-    getSafeValue(
-      (defaultValue ?? (range ? [min, min] : min)) as SliderValue,
-    ),
+    getSafeValue((defaultValue ?? (range ? [min, min] : min)) as SliderValue),
   )
 
   // ================= step & ticks prop ===================
@@ -179,17 +184,13 @@ function InternalSlider<SliderValue extends SliderValueType>(
   )
 
   const getPositionByValue = useCallback(
-    (value: SliderValue, index: number) => {
-      return (
-        ((convertValue(value)[index] - min) / (max - min)) *
-        Math.ceil(MAX_VALUE)
-      )
-    },
-    [MAX_VALUE, convertValue, max, min],
+    (value: number) => ((value - min) / (max - min)) * Math.ceil(MAX_VALUE),
+    [MAX_VALUE, max, min],
   )
 
   // ================= onSlidingStart & onSlidingComplete prop ===================
   const [isSliding, setSliding] = useState(false)
+  const isDragging = useRef(false)
   const panOffsetTemps = useRef<[number | undefined, number | undefined]>([
     undefined,
     undefined,
@@ -200,6 +201,7 @@ function InternalSlider<SliderValue extends SliderValueType>(
 
   const onSlidingStartI = useCallback(
     (index = 0) => {
+      isDragging.current = true
       resetPanOffset(range ? (index as 0 | 1) : 1)
       if (onSlidingStart) {
         onSlidingStart(sliderValue.value, index)
@@ -210,11 +212,13 @@ function InternalSlider<SliderValue extends SliderValueType>(
   )
   const onSlidingCompleteI = useCallback(
     (index = 0) => {
-      onAfterChange?.(sliderValue.value, index)
-      onSlidingComplete?.(sliderValue.value, index)
+      isDragging.current = false
+      const value = getSafeValue(sliderValue.value)
+      onAfterChange?.(value, index)
+      onSlidingComplete?.(value, index)
       setSliding(false)
     },
-    [onAfterChange, onSlidingComplete, sliderValue],
+    [getSafeValue, onAfterChange, onSlidingComplete, sliderValue],
   )
 
   // ================= useEffect ======================
@@ -245,19 +249,21 @@ function InternalSlider<SliderValue extends SliderValueType>(
   const handleChange = useCallback(
     (value: SliderValue) => {
       const safeValue = getSafeValue(value)
-      if (ticks) {
+      if (ticks || Platform.OS === 'web' || !isSliding) {
         setTrackValue(safeValue)
       }
       if (isSliding) {
         onChange?.(safeValue)
         ticks && !disabledStep && onHaptics?.('slider')
       }
-      if (!isSliding || range) {
-        offset1.value = getPositionByValue(safeValue, 0)
-        offset2.value = getPositionByValue(safeValue, 1)
+      if (!isSliding && !isDragging.current) {
+        const [lower, upper] = convertValue(safeValue)
+        offset1.value = getPositionByValue(lower)
+        offset2.value = getPositionByValue(upper)
       }
     },
     [
+      convertValue,
       disabledStep,
       getPositionByValue,
       getSafeValue,
@@ -266,7 +272,6 @@ function InternalSlider<SliderValue extends SliderValueType>(
       offset2,
       onChange,
       onHaptics,
-      range,
       ticks,
     ],
   )
@@ -325,6 +330,7 @@ function InternalSlider<SliderValue extends SliderValueType>(
         if ((sliderValue.value as number[])[thumbIndex] === newValue) {
           return
         }
+        offset.value = getPositionByValue(newValue)
         sliderValue.modify((value: any) => {
           'worklet'
           value[thumbIndex] = newValue
@@ -339,6 +345,7 @@ function InternalSlider<SliderValue extends SliderValueType>(
     },
     [
       clampSlideOffset,
+      getPositionByValue,
       getValueByPosition,
       offset1,
       offset2,
@@ -375,12 +382,49 @@ function InternalSlider<SliderValue extends SliderValueType>(
   // ================= Animated fillStyle ======================
   const fillStyle = useAnimatedStyle(() => {
     return {
-      left: offset1.value,
+      left: Math.min(offset1.value, offset2.value),
       width: Math.abs(offset2.value - offset1.value),
     }
   }, [offset1, offset2])
 
-  const renderThumb = (index: number) => {
+  const web = Platform.OS === 'web'
+  const getThumbRange = ([lower, upper]: [number, number], index: 0 | 1) => ({
+    min: range && index === 1 ? lower : min,
+    max: range && index === 0 ? upper : max,
+    now: index === 0 ? lower : upper,
+  })
+
+  const adjustThumb = (key: string, index: 0 | 1) => {
+    if (disabled) {
+      return false
+    }
+    const values = convertValue(getSafeValue(propsValue ?? sliderValue.value))
+    const thumbRange = getThumbRange(values, index)
+    const value = getKeyboardRangeValue(key, thumbRange.now, {
+      ...thumbRange,
+      step,
+      points: disabledStep ? undefined : pointList,
+    })
+    if (value === undefined) {
+      return false
+    }
+    if (value === thumbRange.now) {
+      return true
+    }
+    values[index] = value
+    const next = (range ? values : value) as SliderValue
+    if (propsValue === undefined) {
+      sliderValue.value = next
+      setTrackValue(next)
+    }
+    onChange?.(next)
+    onAfterChange?.(next, index)
+    return true
+  }
+
+  const renderThumb = (index: 0 | 1) => {
+    const label = accessibilityLabel || 'Slider'
+    const thumbLabel = index === 0 ? 'lower value' : 'upper value'
     return (
       <Thumb
         key={index}
@@ -391,11 +435,24 @@ function InternalSlider<SliderValue extends SliderValueType>(
         icon={icon}
         popover={!!popover}
         residentPopover={!!residentPopover}
-        onDrag={(changeX) => onPanChange(changeX, index as 0 | 1)}
+        onDrag={(changeX) => onPanChange(changeX, index)}
         onSlidingStart={onSlidingStartI.bind(this, index)}
         onSlidingComplete={onSlidingCompleteI.bind(this, index)}
-        style={index === 0 ? { position: 'absolute' } : {}}
+        style={
+          index === 0
+            ? {
+                position: 'absolute',
+                ...(web && { zIndex: (ss.thumb.zIndex ?? 3) + 1 }),
+              }
+            : {}
+        }
         styles={ss}
+        accessibilityLabel={range ? `${label} ${thumbLabel}` : label}
+        valueRange={getThumbRange(
+          convertValue(propsValue ?? trackValue),
+          index,
+        )}
+        onAdjust={(key) => adjustThumb(key, index)}
       />
     )
   }
@@ -427,8 +484,9 @@ function InternalSlider<SliderValue extends SliderValueType>(
             )}
           </View>
         </GestureDetector>
+        {range && web && renderThumb(0)}
         {renderThumb(1)}
-        {range && renderThumb(0)}
+        {range && !web && renderThumb(0)}
       </View>
       {marks && <Marks marks={marks} min={min} max={max} styles={ss} />}
     </View>

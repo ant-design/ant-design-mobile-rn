@@ -159,9 +159,10 @@ const InternalTooltip: React.ForwardRefRenderFunction<
   }, [update, floatingStyles, content, visible, syncPortalOrigin])
   // Replace `useLayoutEffect(update)` to improve performance
   useScroll(scrollProps.onScroll)
-  const [{ stopPropagation }] = useClickAway(() => {
-    setVisible(false)
-  })
+  const [{ stopPropagation }] = useClickAway(
+    () => setVisible(false),
+    [refs.reference, refs.floating],
+  )
 
   const onTrigger = () => {
     stopPropagation()

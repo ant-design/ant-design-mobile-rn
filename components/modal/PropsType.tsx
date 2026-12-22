@@ -3,6 +3,7 @@ import { StyleProp, TextStyle, ViewStyle } from 'react-native'
 import { ModalStyle } from './style/index'
 
 export interface ModalPropsType {
+  accessibilityLabel?: string
   animateAppear?: boolean
   animationDuration?: number
   animated?: boolean
