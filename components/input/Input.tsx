@@ -334,9 +334,9 @@ const InternalInput: React.ForwardRefRenderFunction<TextInput, InputProps> = (
         placeholderTextColor={theme.color_text_placeholder}
         underlineColorAndroid="transparent"
         onSubmitEditing={Keyboard.dismiss}
+        secureTextEntry={type === 'password'}
         {...restProps}
         keyboardType={keyboardType}
-        secureTextEntry={type === 'password' && focus !== false}
         style={[styles.input, statusClassName, inputStyle]}
         ref={inputRef}
       />
