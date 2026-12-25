@@ -6,6 +6,8 @@ Graphical representation of the degree of rating scale.
 
 - Useful for showing things ratings and quick scoring.
 
+With TalkBack or VoiceOver, focus the rating and use the screen reader’s increment or decrement action. When `allowHalf` is enabled, each action adjusts the rating by half a star.
+
 ## Examples
 
 ```tsx

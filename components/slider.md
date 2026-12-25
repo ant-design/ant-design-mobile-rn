@@ -6,6 +6,8 @@ A Slider component for selecting particular value in range, eg: controls the dis
 - By default, the minimum value in the left and maximum value in the right of `Slider` .
 - Generally `Slider` is positioned horizontally.
 
+With TalkBack or VoiceOver, focus a thumb and use the screen reader’s increment or decrement action. Each thumb in a range slider can be adjusted independently.
+
 ## Examples
 
 ```tsx

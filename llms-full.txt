@@ -5820,6 +5820,8 @@ Graphical representation of the degree of rating scale.
 
 - Useful for showing things ratings and quick scoring.
 
+With TalkBack or VoiceOver, focus the rating and use the screen reader’s increment or decrement action. When `allowHalf` is enabled, each action adjusts the rating by half a star.
+
 ## Examples
 
 ```tsx
@@ -6209,6 +6211,8 @@ A Slider component for selecting particular value in range, eg: controls the dis
 ### Rule
 - By default, the minimum value in the left and maximum value in the right of `Slider` .
 - Generally `Slider` is positioned horizontally.
+
+With TalkBack or VoiceOver, focus a thumb and use the screen reader’s increment or decrement action. Each thumb in a range slider can be adjusted independently.
 
 ## Examples
 
