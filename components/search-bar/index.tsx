@@ -21,7 +21,6 @@ export interface SearchBarProps
     WithThemeStyles<SearchBarStyle>,
     Omit<TextInputProps, 'onChange' | 'onBlur' | 'onFocus'> {
   onChangeText?: (text: string) => void
-  onSubmitEditing?: (event: { nativeEvent: { text: string } }) => void
   style?: StyleProp<TextStyle>
 }
 
@@ -61,9 +60,12 @@ export default class SearchBar extends React.Component<
     }
   }
 
-  onSubmit = (_: { nativeEvent: { text: string } }) => {
+  onSubmit: TextInputProps['onSubmitEditing'] = (e) => {
     if (this.props.onSubmit) {
       this.props.onSubmit(this.state.value || '')
+    }
+    if (this.props.onSubmitEditing) {
+      this.props.onSubmitEditing(e)
     }
   }
 
@@ -73,6 +75,9 @@ export default class SearchBar extends React.Component<
     }
     if (this.props.onChange) {
       this.props.onChange(value)
+    }
+    if (this.props.onChangeText) {
+      this.props.onChangeText(value)
     }
   }
 

@@ -25,6 +25,27 @@ describe('SearchBar', () => {
       expect(handler).toBeCalledWith('foo')
     })
 
+    it('fires onChangeText event', () => {
+      act(() => {
+        wrapper = renderer.create(<SearchBar onChangeText={handler} />)
+      })
+      act(() => {
+        wrapper.root.findByType(TextInput).props.onChangeText('foo')
+      })
+      expect(handler).toBeCalledWith('foo')
+    })
+
+    it('fires onSubmitEditing event', () => {
+      const event = { nativeEvent: { text: 'foo' } }
+      act(() => {
+        wrapper = renderer.create(<SearchBar onSubmitEditing={handler} />)
+      })
+      act(() => {
+        wrapper.root.findByType(TextInput).props.onSubmitEditing(event)
+      })
+      expect(handler).toBeCalledWith(event)
+    })
+
     it('fires onFocus event', () => {
       act(() => {
         wrapper = renderer.create(<SearchBar onFocus={handler} />)
