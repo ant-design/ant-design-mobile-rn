@@ -61,9 +61,12 @@ export default class SearchBar extends React.Component<
     }
   }
 
-  onSubmit = (_: { nativeEvent: { text: string } }) => {
+  onSubmit = (e: { nativeEvent: { text: string } }) => {
     if (this.props.onSubmit) {
       this.props.onSubmit(this.state.value || '')
+    }
+    if (this.props.onSubmitEditing) {
+      this.props.onSubmitEditing(e)
     }
   }
 
@@ -73,6 +76,9 @@ export default class SearchBar extends React.Component<
     }
     if (this.props.onChange) {
       this.props.onChange(value)
+    }
+    if (this.props.onChangeText) {
+      this.props.onChangeText(value)
     }
   }
 
