@@ -193,7 +193,7 @@ function InnerStepper<ValueType extends number | string>(
       if (allowEmpty) {
         setMergedValue(null)
       } else {
-        setMergedValue(defaultValue)
+        setValueWithCheck(getMiniDecimal(defaultValue))
       }
     } else {
       setValueWithCheck(getMiniDecimal(valueStr))
