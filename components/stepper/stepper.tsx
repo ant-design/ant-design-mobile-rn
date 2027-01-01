@@ -134,7 +134,7 @@ function InnerStepper<ValueType extends number | string>(
       return false
     }
     if (max !== undefined) {
-      return mergedValue >= max
+      return getMiniDecimal(max).lessEquals(getMiniDecimal(mergedValue))
     }
     return false
   }, [disabled, max, mergedValue])
@@ -147,7 +147,7 @@ function InnerStepper<ValueType extends number | string>(
       return false
     }
     if (min !== undefined) {
-      return mergedValue <= min
+      return getMiniDecimal(mergedValue).lessEquals(getMiniDecimal(min))
     }
     return false
   }, [disabled, min, mergedValue])
