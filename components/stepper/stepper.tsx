@@ -94,9 +94,9 @@ function InnerStepper<ValueType extends number | string>(
   )
 
   // >>>>> Value
-  function setValueWithCheck(nextValue: DecimalClass) {
+  function setValueWithCheck(nextValue: DecimalClass): ValueType | undefined {
     if (nextValue.isNaN()) {
-      return
+      return undefined
     }
 
     let target = nextValue
@@ -121,10 +121,13 @@ function InnerStepper<ValueType extends number | string>(
       target = getMiniDecimal(fixedValue(getValueAsType(target)))
     }
 
-    setMergedValue(getValueAsType(target))
+    const next = getValueAsType(target)
+    setMergedValue(next)
+    return next
   }
 
   const onHaptics = useContext(HapticsContext)
+  const [focused, setFocused] = useState(false)
 
   const plusDisabled = useMemo(() => {
     if (disabled) {
@@ -174,9 +177,13 @@ function InnerStepper<ValueType extends number | string>(
       stepValue = stepValue.negate()
     }
 
-    setValueWithCheck(
+    const next = setValueWithCheck(
       getMiniDecimal(mergedValue ?? 0).add(stepValue.toString()),
     )
+
+    if (focused && next !== undefined) {
+      return { value: String(next) }
+    }
 
     return state
   }
@@ -201,8 +208,6 @@ function InnerStepper<ValueType extends number | string>(
   }
 
   // ============================== Focus ===============================
-  const [focused, setFocused] = useState(false)
-
   function triggerFocus(nextFocus: boolean) {
     setFocused(nextFocus)
 
